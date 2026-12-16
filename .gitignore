@@ -1,0 +1,32 @@
+# Datasets pesados de Elliptic++ y archivos tabulares grandes
+*.csv
+*.parquet
+data_out/
+
+# Salidas pesadas generadas por el script (modelos entrenados)
+output/entrenamiento_completo/models/
+*.joblib
+*.pkl
+
+# Si quieres conservar los CSV de resumen y gráficas en GitHub, deja estas líneas:
+!output/entrenamiento_completo/*.csv
+!output/entrenamiento_completo/figs/*.png
+
+# Archivos temporales y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales y notebooks
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Configuración del editor y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+
