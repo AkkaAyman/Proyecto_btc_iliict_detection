@@ -1460,10 +1460,16 @@ print(
 # 24. GUARDAR MODELO Y CONFIGURACIÓN
 # =============================================================================
 
+MODEL_DIR = Path("output") / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
 joblib.dump(
     model,
-    MODELS / "best_model.joblib"
+    MODEL_DIR / "best_model.joblib"
 )
+
+print(f"Modelo guardado en: {MODEL_DIR / 'model.joblib'}")
+
 
 with open(
     OUTPUT / "selected_features.json",
