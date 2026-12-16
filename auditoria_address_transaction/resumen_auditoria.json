@@ -1,0 +1,39 @@
+{
+    "dimensions": {
+        "tx_features": [
+            203769,
+            184
+        ],
+        "wallet_features": [
+            1268260,
+            57
+        ],
+        "addr_tx": [
+            477117,
+            2
+        ],
+        "tx_addr": [
+            837124,
+            2
+        ]
+    },
+    "coverage": {
+        "wallet_addresses": 822942,
+        "input_addresses": 400212,
+        "output_addresses": 641043,
+        "input_missing_wallet_features": 0,
+        "output_missing_wallet_features": 0,
+        "unique_relation_addresses_missing_wallet_features": 0
+    },
+    "transactions": {
+        "total": 203769,
+        "without_input_relation": 965,
+        "without_output_relation": 965,
+        "without_any_relation": 965
+    },
+    "discrepancies": {
+        "transactions_with_any_difference": 12343,
+        "transactions_with_input_difference": 12014,
+        "transactions_with_output_difference": 1433
+    }
+}

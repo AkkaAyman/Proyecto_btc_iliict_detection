@@ -1,0 +1,40 @@
+{
+    "wallet_features_file": "C:\\Users\\Ayman\\Documents\\proyecto_ac_btc_final\\features_wallet_transaction\\wallet_transaction_features.parquet",
+    "original_features": 182,
+    "wallet_features": 1058,
+    "transactions_original": 203769,
+    "transactions_supervised": 46564,
+    "transactions_without_wallet_features": 519,
+    "train_size": 26905,
+    "validation_size": 2989,
+    "test_size": 16670,
+    "experiments": [
+        "A_original",
+        "B_original_wallets"
+    ],
+    "best_result": {
+        "Experiment": "B_original_wallets",
+        "Model": "XGBoost",
+        "N_features": 1240,
+        "VAL_AP": 0.9951045730934884,
+        "VAL_ROC_AUC": 0.9987281290564194,
+        "VAL_Precision": 0.9840319361277445,
+        "VAL_Recall": 0.9704724409448819,
+        "VAL_F1": 0.977205153617443,
+        "VAL_Threshold": 0.6682828282828283,
+        "VAL_TN": 2473,
+        "VAL_FP": 8,
+        "VAL_FN": 15,
+        "VAL_TP": 493,
+        "TEST_AP": 0.8161417090049916,
+        "TEST_ROC_AUC": 0.9480422074388886,
+        "TEST_Precision": 0.9584859584859585,
+        "TEST_Recall": 0.7248384118190212,
+        "TEST_F1": 0.825446898002103,
+        "TEST_Threshold": 0.6682828282828283,
+        "TEST_TN": 15553,
+        "TEST_FP": 34,
+        "TEST_FN": 298,
+        "TEST_TP": 785
+    }
+}

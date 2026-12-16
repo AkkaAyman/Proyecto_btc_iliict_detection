@@ -1,0 +1,22 @@
+{
+  "filename": "AddrTx_edgelist.csv",
+  "shape": [
+    477117,
+    2
+  ],
+  "columns": [
+    "input_address",
+    "txId"
+  ],
+  "dtypes": {
+    "input_address": "str",
+    "txId": "int64"
+  },
+  "nulls": {
+    "input_address": 0,
+    "txId": 0
+  },
+  "duplicates": 0,
+  "temporal_columns": [],
+  "class_columns": []
+}
