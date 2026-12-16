@@ -1,335 +1,376 @@
-# Illicit Bitcoin Wallet Detection with Graph Machine Learning
+# Elliptic++: Graph-Based Detection of Illicit Bitcoin Wallets
 
-**Computational Learning Project · UAB · 2026–2027**
+**Graph Machine Learning · Bitcoin Blockchain Analytics · Financial Crime Detection · Explainable AI**
 
 ## 1. Overview
 
-This project investigates the detection of illicit Bitcoin wallets using machine learning and graph-based analysis, leveraging the **Elliptic++ dataset**.
+This project investigates the detection of illicit Bitcoin wallets using machine learning and graph-based analysis.
 
-The main objective is to determine whether illicit wallets exhibit distinguishable behavioral and structural patterns, and to evaluate how much graph information improves the detection of illicit activity compared with traditional feature-based machine learning models.
+The main objective is to identify structural, behavioral and transactional patterns that distinguish illicit wallets from legitimate ones, going beyond conventional classification metrics to understand **why certain wallets exhibit suspicious behavior**.
 
-Rather than focusing exclusively on predictive performance, the project also investigates the reasons behind model predictions and the underlying relationships between illicit and licit wallets.
+Rather than relying exclusively on individual wallet characteristics, the project explores how the relationships between wallets and the properties of their neighboring nodes can provide additional information for illicit activity detection.
 
-Our research combines:
-
-- Exploratory Data Analysis (EDA).
-- Behavioral feature analysis.
-- Graph structure and homophily analysis.
-- Supervised machine learning.
-- Graph feature engineering.
-- Model evaluation and comparison.
-- Explainable AI and forensic interpretation.
+The research uses the **Elliptic++ dataset**, combining wallet-level features, transaction-related information and address-to-address connections.
 
 ## 2. Research Questions
 
-The project is structured around the following research questions:
+The project focuses on the following questions:
 
-**RQ1 — Behavioral differences**
-
-Do illicit wallets exhibit different behavioral characteristics from licit wallets?
-
-**RQ2 — Graph structure and homophily**
-
-Do illicit wallets tend to interact with other illicit wallets more frequently than licit wallets?
-
-**RQ3 — Predictive performance**
-
-Which supervised machine learning models are more effective at identifying illicit wallets under an imbalanced classification setting?
-
-**RQ4 — Contribution of graph information**
-
-Does incorporating structural information from the Bitcoin transaction network improve predictive performance compared with using wallet attributes alone?
-
-**RQ5 — Explainability and forensic interpretation**
-
-Which characteristics and structural patterns explain the model's predictions, and what can they tell us about illicit wallet behavior?
+1. Which wallet-level behavioral characteristics are most informative for illicit wallet detection?
+2. Does graph topology improve classification performance compared with traditional tabular features?
+3. How informative are the characteristics of neighboring wallets?
+4. Which features provide the greatest predictive contribution?
+5. What patterns explain false positives and false negatives?
+6. What are the limitations of retrospective graph-based classification for financial crime detection?
 
 ## 3. Dataset
 
-### Elliptic++
+The project uses the Elliptic++ Bitcoin transaction dataset.
 
-The project uses the Elliptic++ dataset, specifically the Actors component, which represents Bitcoin addresses (wallets) and their relationships.
+### Wallet-level data
 
-The main datasets used are:
+| Dataset                 | Description                                  |
+| ----------------------- | -------------------------------------------- |
+| `wallets_features.csv`  | Wallet behavioral and transactional features |
+| `wallets_classes.csv`   | Wallet labels                                |
+| `AddrAddr_edgelist.csv` | Connections between Bitcoin addresses        |
 
-| File                    | Description                             |
-| ----------------------- | --------------------------------------- |
-| `wallets_features.csv`  | Wallet behavioral and temporal features |
-| `wallets_classes.csv`   | Wallet labels                           |
-| `AddrAddr_edgelist.csv` | Relationships between Bitcoin addresses |
-| `AddrTx_edgelist.csv`   | Address-to-transaction relationships    |
-| `TxAddr_edgelist.csv`   | Transaction-to-address relationships    |
-| `txs_features.csv`      | Transaction-level features              |
-| `txs_classes.csv`       | Transaction labels                      |
-| `txs_edgelist.csv`      | Transaction relationships               |
+The dataset contains:
 
-The current experimental focus is on wallet-level classification using `wallets_features.csv`, `wallets_classes.csv` and `AddrAddr_edgelist.csv`.
+- **822,942** unique wallets.
+- **1,268,260** original wallet-feature records.
+- **2,868,964** original address-to-address edge records.
+- **49** temporal timesteps.
 
-### Dataset labels
+### Classification labels
 
-The wallet labels are:
+| Class | Meaning | Wallets |
+| ----- | ------- | ------: |
+| 1     | Illicit |  14,266 |
+| 2     | Licit   | 251,088 |
+| 3     | Unknown | 557,588 |
 
-| Label | Meaning |
-| ----- | ------- |
-| 1     | Illicit |
-| 2     | Licit   |
-| 3     | Unknown |
+For supervised binary classification, unknown labels (class 3) are excluded.
 
-Unknown labels are excluded from supervised classification experiments.
+The resulting classification dataset contains **265,354 labeled wallets**, with an illicit-wallet prevalence of approximately 5.38%.
 
-### Initial data audit
+## 4. Methodology
 
-The initial dataset audit identified:
+The research follows a structured experimental pipeline.
 
-- 1,268,260 wallet feature observations.
-- 822,942 distinct wallet addresses.
-- 49 temporal steps.
-- 56 original behavioral features.
-- 347,569 exactly duplicated feature profiles.
+### 4.1 Data auditing and preprocessing
 
-Duplicated profiles are not automatically considered redundant observations, since they may represent repeated temporal snapshots. Their treatment must take the address and temporal information into account.
+Initial data analysis includes:
 
-The original class distribution was:
+- Dataset dimensions and schema inspection.
+- Duplicate detection and removal.
+- Wallet identifier normalization.
+- Label distribution analysis.
+- Temporal metadata extraction.
+- Graph construction and structural auditing.
+- Self-loop removal and edge deduplication.
 
-| Class   | Number of observations |
-| ------- | ---------------------: |
-| Illicit |                 14,266 |
-| Licit   |                251,088 |
-| Unknown |                557,588 |
+The graph is represented through address-to-address connections.
 
-The dataset presents a substantial class imbalance, which makes accuracy insufficient as the primary evaluation metric.
+Both directed and undirected graph representations are constructed to derive structural information.
 
-## 4. Data Preparation and Experimental Protocol
+### 4.2 Feature engineering
 
-### Data preparation
+Fourteen engineered features are calculated to capture additional behavioral patterns.
 
-The preprocessing pipeline focuses on:
+Examples include:
 
-1. Auditing the original datasets.
-2. Identifying unique wallet addresses.
-3. Joining wallet features with their corresponding labels.
-4. Separating illicit, licit and unknown wallets.
-5. Preparing behavioral and engineered features.
-6. Constructing wallet relationships from the address-to-address edge list.
-7. Preparing temporal training, validation and test subsets.
+- Average BTC transacted per transaction.
+- Fees per transaction.
+- Transactions per observed timestep.
+- Lifetime per transaction.
+- Balance ratio.
+- Receiving and sending concentration.
+- Number of partners per transaction.
+- Repeated-partner share.
+- Receiving spread.
 
-The current supervised dataset contains **265,354 labeled wallets**.
+These features complement the original wallet-level variables.
 
-### Temporal split
+### 4.3 Graph feature extraction
 
-To evaluate generalization across time, the experimental protocol uses a chronological split:
+Graph-derived features are divided into two main families.
 
-| Subset     | Temporal steps | Labeled wallets |
-| ---------- | -------------- | --------------: |
-| Training   | 1–30           |         155,130 |
-| Validation | 31–34          |          17,773 |
-| Test       | 35–49          |          92,451 |
-| **Total**  | **1–49**       |     **265,354** |
+**Graph structure**
 
-The test set is reserved for final evaluation.
+- In-degree and out-degree.
+- Undirected degree.
+- Reciprocal degree.
+- Reciprocal share.
+- Repeated connection ratio.
+- Sender and receiver proportions.
+- Sender-only and receiver-only indicators.
 
-A temporal validation strategy is also considered through forward-chaining splits to study model stability across different periods.
+**Neighbor characteristics**
 
-### Evaluation metrics
+Aggregated characteristics of neighboring wallets, including:
 
-Given the class imbalance, the main evaluation metrics are:
+- Mean, standard deviation and maximum transaction activity.
+- Mean, standard deviation and maximum BTC transacted.
+- Wallet lifetime statistics.
+- Temporal activity statistics.
+- Fee-related statistics.
+- Neighbor degree statistics.
 
-- Average Precision (AP / PR-AUC).
-- ROC-AUC.
-- Precision.
-- Recall.
-- F1-score.
-- Confusion matrix.
+These variables aim to capture the local structural and behavioral environment of each wallet.
 
-Average Precision is particularly relevant because identifying illicit wallets is a minority-class detection problem.
+### 4.4 Temporal evaluation
 
-## 5. Experiments and Current Findings
+The current experimental setup uses the first observed timestep of each wallet to assign it to a partition.
 
-### Experiment 1 — Behavioral Feature Analysis
+| Partition  | Timesteps |
+| ---------- | --------- |
+| Training   | 1–30      |
+| Validation | 31–34     |
+| Test       | 35–49     |
 
-**Research question:** Do illicit and licit wallets exhibit distinguishable behavioral characteristics?
+An additional expanding-window evaluation uses four temporal validation cuts:
 
-The initial experiments compare models trained with different feature configurations.
+| Fold | Training | Evaluation |
+| ---- | -------- | ---------- |
+| 1    | ≤18      | 19–22      |
+| 2    | ≤22      | 23–26      |
+| 3    | ≤26      | 27–30      |
+| 4    | ≤30      | 31–34      |
 
-Three configurations have been evaluated:
+**Important:** The current wallet features are lifetime aggregates, and the address-to-address graph does not contain edge timestamps. Consequently, this evaluation is retrospective and does not establish genuine early detection or prevent all future-information leakage.
 
-- RAW: original wallet features.
-- ENGINEERED: engineered behavioral features.
-- RAW + ENGINEERED: combination of both.
+### 4.5 Experimental feature families
 
-Preliminary results:
+The following feature configurations are compared:
 
-| Feature configuration |         AP |    ROC-AUC |
-| --------------------- | ---------: | ---------: |
-| RAW                   |     0.2498 |     0.8183 |
-| ENGINEERED            |     0.1534 |     0.7514 |
-| RAW + ENGINEERED      | **0.2762** | **0.8241** |
+| Experiment | Feature family    |
+| ---------- | ----------------- |
+| 01         | Activity          |
+| 02         | Temporal          |
+| 03         | Graph structure   |
+| 04         | Graph neighbors   |
+| 05         | Engineered        |
+| 06         | Raw + engineered  |
+| 07         | Graph             |
+| 08         | All features      |
+| 09         | Selected features |
 
-The combination of original and engineered features achieved the strongest preliminary performance among these configurations.
+### 4.6 Feature selection
 
-This suggests that engineered features may provide complementary information, although their contribution must be evaluated through more controlled ablation experiments.
+Feature selection combines:
 
-The best preliminary Precision, Recall and F1 values obtained were:
+1. Permutation importance using Average Precision.
+2. Spearman correlation analysis.
+3. Hierarchical clustering to identify redundant variables.
+4. Selection of representative features.
+5. Evaluation of different feature-set sizes using temporal validation.
 
-- Precision: 0.2981
-- Recall: 0.4361
-- F1-score: 0.3541
+The purpose is to retain informative variables while reducing redundancy and model complexity.
 
-These results are preliminary and should be interpreted alongside the final model configuration and evaluation protocol.
+### 4.7 Model comparison
 
-### Experiment 2 — Graph Homophily Analysis
+Three supervised learning algorithms are evaluated:
 
-**Research question:** Are illicit wallets more likely to connect to other illicit wallets?
+- LightGBM
+- Random Forest
+- Logistic Regression
 
-To investigate this, an undirected wallet graph was constructed from `AddrAddr_edgelist.csv`.
+The principal evaluation metric is **Average Precision (AP)** due to the substantial class imbalance.
 
-Each wallet is represented as a node, while address-to-address relationships represent edges.
+Additional metrics include:
 
-The analysis:
+- ROC-AUC
+- Precision
+- Recall
+- F1-score
 
-1. Uses unique undirected edges.
-2. Excludes unknown labels from the labeled-neighbor analysis.
-3. Counts the known neighbors of each wallet.
-4. Calculates the proportion of illicit neighbors for each wallet.
+The final classification threshold is selected using validation data.
 
-The individual wallet-level measure is:
+## 5. Current Experimental Results
 
-\[
-H(v)=\frac{\text{Illicit neighbors of }v}
-{\text{Known labeled neighbors of }v}
-\]
+The following results correspond to the current completed training run.
 
-Preliminary results:
+### 5.1 Feature-family comparison
 
-| Wallet class | Mean illicit-neighbor rate | Standard deviation |
-| ------------ | -------------------------: | -----------------: |
-| Illicit (1)  |                     0.8789 |             0.2677 |
-| Licit (2)    |                     0.0044 |             0.0483 |
+Mean Average Precision across the four temporal validation folds:
 
-Additional graph statistics:
+| Feature family   |    Mean AP |
+| ---------------- | ---------: |
+| Graph            | **0.8863** |
+| All features     |     0.8794 |
+| Graph neighbors  |     0.7906 |
+| Graph structure  |     0.6315 |
+| Activity         |     0.5527 |
+| Raw + engineered |     0.5254 |
+| Engineered       |     0.5204 |
+| Temporal         |     0.4042 |
 
-- Unique undirected edges: 1,089,540.
-- Wallets with known labeled neighbors: 248,094.
-- Overall observed homophily: 0.99126.
-- Mean known degree of illicit wallets: 2.83.
-- Mean known degree of licit wallets: 8.52.
+These results suggest that graph-derived information provides substantial predictive value, particularly information describing neighboring wallets.
 
-These results indicate a strong association between wallet labels and the labels of their connected neighbors.
+### 5.2 Model comparison
 
-**Important limitation:** This is a retrospective analysis using the available labeled graph. It does not establish that the same information would be available when making an early prediction. Unknown labels are excluded, and the graph does not incorporate temporal edge availability in this experiment.
+Best configurations by model and feature family:
 
-Therefore, the results should not be interpreted as evidence of early detection or as proof of criminal activity.
+| Feature set | Model         |    Mean AP |
+| ----------- | ------------- | ---------: |
+| Selected    | LightGBM      | **0.9009** |
+| All graph   | LightGBM      |     0.8863 |
+| All         | LightGBM      |     0.8794 |
+| Selected    | Random Forest |     0.8559 |
+| All graph   | Random Forest |     0.8546 |
+| All         | Random Forest |     0.8286 |
 
-### Experiment 3 — Supervised Model Comparison
+The selected LightGBM configuration provides the highest mean AP in the current validation experiments.
 
-**Research question:** Which machine learning algorithms are most effective at detecting illicit wallets?
+### 5.3 Selected features
 
-The project investigates supervised classification models, including:
+The final feature-selection experiment retained nine variables:
 
-- Random Forest.
-- XGBoost.
+1. `g_nb_mean_log_deg`
+2. `g_nb_max_log_total_txs`
+3. `eng_partners_per_tx`
+4. `eng_recv_spread`
+5. `g_nb_mean_log_fees_as_share_mean`
+6. `g_nb_max_log_btc_transacted_total`
+7. `g_nb_mean_log_total_txs`
+8. `g_raw_out_degree`
+9. `g_nb_max_log_lifetime_in_blocks`
 
-The objective is to compare their ability to identify illicit wallets under the same temporal evaluation protocol.
+The selected variables are predominantly graph-neighbor characteristics, with additional behavioral and structural information.
 
-The comparison focuses on:
+### 5.4 Final test evaluation
 
-- Average Precision.
-- ROC-AUC.
-- Precision and Recall.
-- F1-score.
-- Confusion matrices.
+**Selected LightGBM — 9 features**
 
-A complete training and comparison script is currently being executed.
+| Metric                   | Test result |
+| ------------------------ | ----------: |
+| Average Precision        |  **0.6021** |
+| ROC-AUC                  |  **0.9031** |
+| Precision                |      0.6965 |
+| Recall                   |      0.4590 |
+| F1-score                 |      0.5533 |
+| Classification threshold |      0.9235 |
 
-**Status:** Final results from the current Random Forest and XGBoost experiments are pending.
+The test set contains 92,451 labeled wallets.
 
-### Experiment 4 — Graph Feature Engineering
+The model identifies a meaningful proportion of illicit wallets while maintaining a relatively high precision. However, the recall indicates that many illicit wallets remain undetected.
 
-**Research question:** Does incorporating graph-derived information improve illicit wallet detection?
+These results should be interpreted as retrospective classification performance, not as evidence of prospective detection capability.
 
-This experiment investigates whether structural characteristics provide information that is not captured by the original wallet features.
+## 6. Error Analysis
 
-The intended comparison is:
+The current test evaluation produced:
 
-- Original behavioral features.
-- Original behavioral features + engineered graph features.
+| Prediction outcome      | Wallets |
+| ----------------------- | ------: |
+| Correct classifications |  88,828 |
+| False negatives         |   2,645 |
+| False positives         |     978 |
 
-The objective is to isolate the contribution of graph information through controlled model comparisons.
+Further investigation will examine:
 
-Graph-derived information must be constructed without introducing target leakage or using information from future observations.
+- Characteristics shared by false-negative wallets.
+- Behavioral patterns associated with false positives.
+- Differences between detected and undetected illicit wallets.
+- The relationship between graph structure and classification errors.
+- Performance variation across temporal timesteps.
 
-**Status:** Graph analysis and feature engineering are in progress. A systematic ablation study remains pending.
-
-### Experiment 5 — Explainability and Forensic Analysis
-
-**Research question:** Why does a model classify a wallet as illicit?
-
-Predictive performance alone does not explain the underlying behavior of the wallets.
-
-The next stage will investigate:
-
-- Feature importance.
-- SHAP-based explanations, if available.
-- False positives and false negatives.
-- Behavioral patterns associated with model predictions.
-- The relationship between wallet-level characteristics and graph structure.
-
-The ultimate goal is to move beyond identifying suspicious wallets and understand which patterns contribute to their classification.
-
-**Status:** Further explainability and forensic experiments are pending.
-
-## 6. Current Project Status
-
-| Component                          | Status      |
-| ---------------------------------- | ----------- |
-| Dataset audit                      | Completed   |
-| Label analysis                     | Completed   |
-| Data preparation                   | Advanced    |
-| Temporal split                     | Implemented |
-| Initial feature experiments        | Completed   |
-| Homophily analysis                 | Completed   |
-| Initial supervised experiments     | Completed   |
-| Random Forest / XGBoost comparison | In progress |
-| Graph feature ablation             | Pending     |
-| Explainability / SHAP              | Pending     |
-| Forensic interpretation            | In progress |
-| Final conclusions                  | Pending     |
+The objective is to move beyond predictive performance and develop an interpretable forensic analysis.
 
 ## 7. Limitations
 
-The current investigation has several limitations:
+Several limitations must be considered.
 
-1. **Class imbalance:** Illicit wallets represent a small fraction of labeled observations.
-2. **Incomplete labels:** A large proportion of wallets are classified as unknown.
-3. **Temporal generalization:** The behavior and connectivity of wallets may change over time.
-4. **Graph leakage:** Graph-derived features must be carefully constructed to avoid incorporating future or unavailable information.
-5. **Retrospective homophily:** The current homophily experiment uses known labels and a graph without temporal edge filtering.
-6. **Interpretability:** Predictive associations do not establish criminal intent or prove illicit activity.
+**Retrospective feature construction**
 
-These limitations are important when interpreting model performance and considering potential real-world applications.
+Wallet-level characteristics are aggregated across their observed lifetime. Some information may therefore originate after a wallet's first observed timestep.
 
-## 8. Future Work
+**Untimestamped graph edges**
 
-The next stages of the project are:
+The address-to-address edge list does not provide sufficient temporal information to reconstruct the graph as it existed at a particular historical point.
 
-1. Complete and consolidate Random Forest and XGBoost experiments.
-2. Compare models using identical temporal splits and evaluation metrics.
-3. Perform controlled ablation experiments to quantify the contribution of graph features.
-4. Investigate graph structural properties and their relationship with illicit behavior.
-5. Evaluate model errors and explain individual predictions.
-6. Explore graph representation learning and Graph Neural Networks if time and experimental results justify it.
-7. Consolidate the findings into a forensic interpretation of illicit wallet behavior.
+**Class imbalance**
 
-## 9. Project Objective
+Illicit wallets represent a small fraction of labeled observations, making accuracy an unsuitable standalone evaluation metric.
 
-The central objective is not simply to maximize classification performance.
+**Label propagation and graph homophily**
 
-We aim to understand whether illicit Bitcoin wallets exhibit identifiable behavioral and structural patterns, determine whether graph information contributes meaningful predictive value, and investigate why machine learning models identify certain wallets as suspicious.
+Strong similarities between connected wallets may partly reflect the dataset's labeling and transaction-construction process. Graph relationships must therefore be interpreted carefully and should not automatically be treated as evidence of illicit coordination.
 
-**The ultimate goal is to connect predictive performance with interpretable evidence about the structure and behavior of illicit activity in the Bitcoin network.**
+**Generalization**
+
+Performance on this dataset does not establish equivalent performance on other blockchain datasets, periods or real-world financial crime investigations.
+
+## 8. Project Structure
+
+The current working directory is organized around preprocessing, experiments and generated outputs.
+
+```text
+proyecto_ac_btc_final/
+│
+├── wallets_features.csv
+├── wallets_classes.csv
+├── AddrAddr_edgelist.csv
+│
+├── prep.py
+├── entrenamiento_completo.py
+│
+├── output/
+│   ├── addresses.parquet
+│   ├── graph_features.parquet
+│   ├── directed_edges.npy
+│   ├── undirected_edges.npy
+│   ├── graph_audit.json
+│   └── models/
+│
+└── README.md
+```
+
+Additional experiment outputs, plots and evaluation reports are generated during execution.
+
+## 9. Reproducibility
+
+The main workflow is executed locally using Python.
+
+```bash
+# Install dependencies
+pip install pandas numpy scipy scikit-learn lightgbm \
+            matplotlib seaborn pyarrow joblib
+
+# Generate processed datasets and graph features
+python prep.py
+
+# Run the complete experimental pipeline
+python entrenamiento_completo.py
+```
+
+The exact dependency versions and hardware configuration should be recorded in the final reproducibility report.
+
+## 10. Future Work
+
+The next research stages focus on improving the forensic and methodological rigor of the project.
+
+- [ ] Investigate false positives and false negatives.
+- [ ] Explain the contribution of the nine selected features.
+- [ ] Analyze illicit-wallet structural and behavioral patterns.
+- [ ] Examine performance across individual timesteps.
+- [ ] Investigate the stability of graph-based predictive signals.
+- [ ] Inspect transaction-level data to assess whether a genuinely temporal reconstruction is possible.
+- [ ] Evaluate graph models such as GraphSAGE or heterogeneous GNNs if supported by the available data and project scope.
+- [ ] Improve the reproducibility documentation and save all experiment artifacts.
+
+## 11. Conclusion
+
+The current experiments indicate that graph-derived features, particularly aggregated characteristics of neighboring wallets, provide substantial predictive information for illicit Bitcoin wallet classification.
+
+The selected LightGBM model achieves an Average Precision of 0.6021 on the held-out test partition, with nine selected features.
+
+However, predictive performance alone is insufficient for financial forensics. The central objective of the ongoing research is to understand the structural and behavioral mechanisms behind these predictions, identify model failure patterns and critically assess the limitations of the available data.
+
+**The ultimate goal is not only to predict which wallets are suspicious, but to understand why.**
 
 ---
 
-_Project status: December 16, 2026._
-
-_This README documents the current state of the investigation. Preliminary results are explicitly distinguished from experiments that remain in progress._
+_Academic research project — Data Engineering, UAB (2026–2027)._  
+_Dataset: Elliptic++._
